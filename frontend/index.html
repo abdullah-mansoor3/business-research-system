@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Multi-Agent Business Research Assistant — AI-powered company research with real-time agent collaboration" />
+  <title>Research Agent — Business Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ── Sidebar: Agent Pipeline Visualiser ──────────────────────────── -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">◆</span>
+          <span class="logo-text">Research Agent</span>
+        </div>
+        <span class="version-badge">v1.0</span>
+      </div>
+
+      <!-- Agent pipeline status cards -->
+      <div class="pipeline-section">
+        <h3 class="section-title">Agent Pipeline</h3>
+        <div id="pipeline-cards" class="pipeline-cards">
+          <div class="pipeline-card" data-agent="clarity" id="card-clarity">
+            <div class="card-indicator"></div>
+            <div class="card-body">
+              <span class="card-name">Clarity Agent</span>
+              <span class="card-status">Idle</span>
+            </div>
+            <div class="card-meta">
+              <span class="meta-loader" aria-hidden="true"></span>
+              <span class="meta-time" id="time-clarity">0.0s</span>
+              <span class="meta-tokens" id="tokens-clarity">0 tok</span>
+            </div>
+            <div class="card-detail" id="detail-clarity"></div>
+          </div>
+          <div class="pipeline-connector"></div>
+          <div class="pipeline-card" data-agent="research" id="card-research">
+            <div class="card-indicator"></div>
+            <div class="card-body">
+              <span class="card-name">Research Agent</span>
+              <span class="card-status">Idle</span>
+            </div>
+            <div class="card-meta">
+              <span class="meta-loader" aria-hidden="true"></span>
+              <span class="meta-time" id="time-research">0.0s</span>
+              <span class="meta-tokens" id="tokens-research">0 tok</span>
+            </div>
+            <div class="card-detail" id="detail-research"></div>
+          </div>
+          <div class="pipeline-connector"></div>
+          <div class="pipeline-card" data-agent="validator" id="card-validator">
+            <div class="card-indicator"></div>
+            <div class="card-body">
+              <span class="card-name">Validator Agent</span>
+              <span class="card-status">Idle</span>
+            </div>
+            <div class="card-meta">
+              <span class="meta-loader" aria-hidden="true"></span>
+              <span class="meta-time" id="time-validator">0.0s</span>
+              <span class="meta-tokens" id="tokens-validator">0 tok</span>
+            </div>
+            <div class="card-detail" id="detail-validator"></div>
+          </div>
+          <div class="pipeline-connector"></div>
+          <div class="pipeline-card" data-agent="synthesis" id="card-synthesis">
+            <div class="card-indicator"></div>
+            <div class="card-body">
+              <span class="card-name">Synthesis Agent</span>
+              <span class="card-status">Idle</span>
+            </div>
+            <div class="card-meta">
+              <span class="meta-loader" aria-hidden="true"></span>
+              <span class="meta-time" id="time-synthesis">0.0s</span>
+              <span class="meta-tokens" id="tokens-synthesis">0 tok</span>
+            </div>
+            <div class="card-detail" id="detail-synthesis"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Session info -->
+      <div class="session-section">
+        <h3 class="section-title">Session</h3>
+        <div class="session-info">
+          <div class="info-row">
+            <span class="info-label">ID</span>
+            <span class="info-value" id="session-id-display">—</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Turns</span>
+            <span class="info-value" id="turn-count">0</span>
+          </div>
+        </div>
+        <button id="btn-new-session" class="btn-new-session">
+          <span>+</span> New Session
+        </button>
+      </div>
+    </aside>
+
+    <!-- ── Main Chat Area ─────────────────────────────────────────────── -->
+    <main id="main-content" class="main-content">
+      <!-- Header -->
+      <header class="chat-header">
+        <div class="header-left">
+          <button id="btn-toggle-sidebar" class="btn-icon" aria-label="Toggle sidebar">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+          <h1 class="header-title">Business Research Assistant</h1>
+        </div>
+        <div class="header-right">
+          <div class="connection-status" id="connection-status">
+            <span class="status-dot"></span>
+            <span class="status-text">Disconnected</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Chat messages container -->
+      <div id="chat-container" class="chat-container">
+        <div id="messages" class="messages">
+          <!-- Welcome message -->
+          <div class="welcome-screen" id="welcome-screen">
+            <div class="welcome-icon">◆</div>
+            <h2>Multi-Agent Research Assistant</h2>
+            <p>Ask about any company — financials, leadership, recent news, competitors.</p>
+            <p class="welcome-sub">Powered by 4 specialized AI agents collaborating in real-time.</p>
+            <div class="example-queries">
+              <button class="example-btn" data-query="Tell me about Tesla's Q4 2024 earnings">Tesla Q4 2024 earnings</button>
+              <button class="example-btn" data-query="What is NVIDIA's current market position in AI chips?">NVIDIA AI chip market</button>
+              <button class="example-btn" data-query="Recent news about Apple Inc">Apple Inc recent news</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input area -->
+      <div class="input-area">
+        <form id="chat-form" class="chat-form">
+          <div class="input-wrapper">
+            <textarea
+              id="chat-input"
+              class="chat-input"
+              placeholder="Ask about a company..."
+              rows="1"
+              maxlength="1000"
+              aria-label="Message input"
+            ></textarea>
+            <button type="submit" id="btn-send" class="btn-send" disabled aria-label="Send message">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13M22 2L15 22L11 13M22 2L2 9L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <div class="input-footer">
+            <div class="context-indicator" id="context-indicator">
+              <div class="context-dot"></div>
+              <div class="context-tooltip">Context: 0/8 messages</div>
+            </div>
+            <span class="char-count"><span id="char-current">0</span>/1000</span>
+          </div>
+        </form>
+      </div>
+    </main>
+
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
